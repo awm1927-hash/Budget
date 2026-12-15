@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Monthly Budget</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6b4f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eaf0ee;--card:#fff;--ink:#16302a;--mute:#5d726b;--line:#d3ddd9;--accent:#0f6b4f;--on-accent:#fff;--spent:#b86e0a;--bad:#b3402f;--soft:#dcebe5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1916;--card:#16251f;--ink:#e3efe9;--mute:#93aaa1;--line:#27382f;--accent:#4cc79a;--on-accent:#06251a;--spent:#e5a043;--bad:#ef7f6c;--soft:#1f3a30}}
+:root[data-theme="dark"]{--bg:#0e1916;--card:#16251f;--ink:#e3efe9;--mute:#93aaa1;--line:#27382f;--accent:#4cc79a;--on-accent:#06251a;--spent:#e5a043;--bad:#ef7f6c;--soft:#1f3a30}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[lang="ur"] body{line-height:1.8}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:1.5rem;font-weight:800;margin:0}
+h2{font-size:1rem;font-weight:700;margin:22px 0 8px}
+button,input,select{font:inherit;color:inherit}
+.lang{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{margin-top:14px;padding:18px 16px;background:var(--accent);color:var(--on-accent);border-radius:14px}
+.hero small{opacity:.85}
+.hero .big{font-size:2rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.bar{height:10px;background:rgba(255,255,255,.28);border-radius:6px;overflow:hidden;display:flex;margin:12px 0 4px}
+.bar i{display:block;height:100%}
+.bar .s{background:var(--on-accent)}
+.bar .p{background:rgba(255,255,255,.55)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat small{display:block;color:var(--mute);font-size:.78rem}
+.stat b{font-size:1rem;overflow-wrap:anywhere}
+.warn{color:var(--bad);font-weight:600;margin:8px 0 0}
+.add{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.add button{grid-column:1/-1}
+.primary{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+li .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+li .am{font-weight:700;white-space:nowrap}
+li.done .nm,li.done .am{color:var(--mute);text-decoration:line-through}
+.tog{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:4px 10px;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.tog[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.x{border:0;background:none;color:var(--mute);font-size:1.1rem;cursor:pointer;padding:4px 6px}
+.empty{color:var(--mute);text-align:center;padding:18px 8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 data-i="title">Monthly budget</h1>
+  <button class="lang" id="lang" type="button">اردو</button>
+</header>
+
+<div class="card">
+  <div class="row">
+    <div><label for="sal" data-i="salary">Monthly salary</label><input id="sal" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+    <div><label for="cur" data-i="currency">Currency</label>
+      <select id="cur">
+        <option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option>
+        <option value="AED">AED</option><option value="GBP">£ GBP</option><option value="PKR">PKR</option>
+        <option value="SAR">SAR</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="JPY">¥ JPY</option>
+      </select></div>
+  </div>
+</div>
+
+<section class="hero" aria-live="polite">
+  <small data-i="balance">Balance left</small>
+  <div class="big" id="bal">0</div>
+  <div class="bar"><i class="s" id="bs"></i><i class="p" id="bp"></i></div>
+  <small><span data-i="after">After paying everything</span>: <b id="aft">0</b></small>
+</section>
+<p class="warn" id="warn" hidden></p>
+
+<div class="stats">
+  <div class="stat"><small data-i="budget">Budget</small><b id="sb">0</b></div>
+  <div class="stat"><small data-i="spent">Spent</small><b id="ss" style="color:var(--spent)">0</b></div>
+  <div class="stat"><small data-i="pending">Still to pay</small><b id="sp">0</b></div>
+</div>
+
+<h2 data-i="add">Add expense</h2>
+<div class="card add">
+  <input id="nm" type="text" maxlength="60" data-ph="name" placeholder="Expense name" aria-label="Expense name">
+  <input id="am" type="number" inputmode="decimal" min="0" data-ph="amount" placeholder="Amount" aria-label="Amount">
+  <button class="primary" id="addBtn" type="button" data-i="addBtn">Add expense</button>
+</div>
+
+<h2 data-i="list">Expenses</h2>
+<ul id="list"></ul>
+</main>
+
+<script>
+const T={
+en:{title:"Monthly budget",salary:"Monthly salary",currency:"Currency",balance:"Balance left",after:"After paying everything",budget:"Budget",spent:"Spent",pending:"Still to pay",add:"Add expense",addBtn:"Add expense",list:"Expenses",name:"Expense name",amount:"Amount",paid:"Paid",unpaid:"Not paid",del:"Delete",empty:"No expenses yet. Add your first one above.",over:"Over budget by",lang:"اردو"},
+ur:{title:"ماہانہ بجٹ",salary:"ماہانہ تنخواہ",currency:"کرنسی",balance:"بچا ہوا بیلنس",after:"سب ادا کرنے کے بعد",budget:"بجٹ",spent:"خرچ ہو چکا",pending:"ابھی ادا کرنا ہے",add:"خرچ شامل کریں",addBtn:"شامل کریں",list:"خرچے",name:"خرچ کا نام",amount:"رقم",paid:"ادا ہو گیا",unpaid:"باقی ہے",del:"حذف کریں",empty:"ابھی کوئی خرچ نہیں۔ اوپر پہلا خرچ شامل کریں۔",over:"بجٹ سے زیادہ",lang:"English"}
+};
+const $=id=>document.getElementById(id);
+let S={lang:"en",cur:"INR",sal:"",items:[]};
+try{const r=localStorage.getItem("budget-app");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem("budget-app",JSON.stringify(S))}catch(e){}}
+function money(n){
+  try{return new Intl.NumberFormat(S.cur==="INR"?"en-IN":"en",{style:"currency",currency:S.cur,maximumFractionDigits:2}).format(n)}
+  catch(e){return n.toFixed(2)+" "+S.cur}
+}
+function render(){
+  const t=T[S.lang];
+  document.documentElement.lang=S.lang;
+  document.documentElement.dir=S.lang==="ur"?"rtl":"ltr";
+  document.title=t.title;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
+  document.querySelectorAll("[data-ph]").forEach(e=>{e.placeholder=t[e.dataset.ph];e.setAttribute("aria-label",t[e.dataset.ph])});
+  $("lang").textContent=t.lang;
+  $("cur").value=S.cur;
+  const sal=parseFloat(S.sal)||0;
+  const spent=S.items.filter(i=>i.paid).reduce((a,i)=>a+i.amt,0);
+  const pend=S.items.filter(i=>!i.paid).reduce((a,i)=>a+i.amt,0);
+  const bal=sal-spent, aft=sal-spent-pend;
+  $("bal").textContent=money(bal);
+  $("aft").textContent=money(aft);
+  $("sb").textContent=money(sal);
+  $("ss").textContent=money(spent);
+  $("sp").textContent=money(pend);
+  const base=sal>0?sal:(spent+pend)||1;
+  $("bs").style.width=Math.min(100,spent/base*100)+"%";
+  $("bp").style.width=Math.min(100-Math.min(100,spent/base*100),pend/base*100)+"%";
+  const w=$("warn");
+  if(aft<0&&sal>0){w.hidden=false;w.textContent=t.over+" "+money(-aft)}else w.hidden=true;
+  const ul=$("list");ul.innerHTML="";
+  if(!S.items.length){const li=document.createElement("li");li.className="empty";li.style.display="block";li.textContent=t.empty;ul.appendChild(li)}
+  S.items.forEach(it=>{
+    const li=document.createElement("li");if(it.paid)li.className="done";
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=it.name;
+    const am=document.createElement("span");am.className="am";am.textContent=money(it.amt);
+    const tg=document.createElement("button");tg.type="button";tg.className="tog";
+    tg.setAttribute("aria-pressed",it.paid);tg.textContent=it.paid?t.paid:t.unpaid;
+    tg.onclick=()=>{it.paid=!it.paid;save();render()};
+    const x=document.createElement("button");x.type="button";x.className="x";x.textContent="✕";x.setAttribute("aria-label",t.del);
+    x.onclick=()=>{S.items=S.items.filter(o=>o.id!==it.id);save();render()};
+    li.append(nm,am,tg,x);ul.appendChild(li);
+  });
+}
+function addItem(){
+  const n=$("nm").value.trim(),a=parseFloat($("am").value);
+  if(!n||!(a>=0)||isNaN(a)){(n?$("am"):$("nm")).focus();return}
+  S.items.push({id:Date.now()+Math.random(),name:n,amt:a,paid:false});
+  $("nm").value="";$("am").value="";$("nm").focus();save();render();
+}
+$("addBtn").onclick=addItem;
+["nm","am"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")addItem()}));
+$("sal").value=S.sal;
+$("sal").oninput=e=>{S.sal=e.target.value;save();render()};
+$("cur").onchange=e=>{S.cur=e.target.value;save();render()};
+$("lang").onclick=()=>{S.lang=S.lang==="en"?"ur":"en";save();render()};
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
